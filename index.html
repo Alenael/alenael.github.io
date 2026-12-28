@@ -17,7 +17,7 @@
 <meta name="twitter:title" content="Adventure Land — 3D World Explorer">
 <meta name="twitter:description" content="Explore Adventure Land maps in interactive 3D with dynamic lighting, weather, monster spawns, item drop wiki, and a 3D Cosmetics Studio.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f172a'/%3E%3Cpath d='M16 5L27 11.5V20.5L16 27L5 20.5V11.5L16 5Z' fill='%2338bdf8' fill-opacity='.25' stroke='%2338bdf8' stroke-width='2'/%3E%3Cpath d='M16 5V16M16 16L27 11.5M16 16L5 11.5M16 16V27' stroke='%237dd3fc' stroke-width='1.5'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="./viewer.css?v=0.9.0-1798447310321">
+<link rel="stylesheet" href="./viewer.css?v=0.9.0-1798448464581">
 <meta property="og:image" content="https://alenael.github.io/og_preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -25,6 +25,7 @@
 <meta name="twitter:image" content="https://alenael.github.io/og_preview.png">
 </head>
 <body>
+<script>(function(){try{var p=new URLSearchParams(location.search);if(p.has("map")||p.has("x")||p.has("outfit"))return;var raw=localStorage.getItem("al_3d_world_prefs_v1");var prefs=raw?JSON.parse(raw):null;if(!prefs||!prefs.seenIntroVersion)document.documentElement.classList.add("first-visit-boot");}catch(_){}})();</script>
 <canvas id="world_canvas" oncontextmenu="return false;"></canvas>
 <div id="hud_root">
 <div id="top_bar" class="glass_panel">
@@ -158,7 +159,7 @@
 <div class="intro_controls intro_controls_desktop">
 <span><b>Left-drag / WASD</b> Pan</span>
 <span><b>Right-drag / Q·E</b> Orbit</span>
-<span><b>Scroll</b> Zoom</span>
+<span><b>Scroll / +·-</b> Zoom</span>
 <span><b>Click</b> NPCs, Mobs &amp; Doors</span>
 <span><b>/</b> Search</span>
 <span><b>H</b> Hide HUD</span>
@@ -177,6 +178,16 @@
 <summary>Previous updates</summary>
 <div id="up_history_list" class="up_history_list"></div>
 </details>
+</div>
+<div id="intro_loader" class="intro_loader hidden" role="status" aria-live="polite">
+<div class="intro_loader_top">
+<span id="intro_loader_label" class="intro_loader_label">Preparing 3D World…</span>
+<span id="intro_loader_pct" class="intro_loader_pct">0%</span>
+</div>
+<div class="intro_loader_track">
+<div id="intro_loader_fill" class="intro_loader_fill" style="width: 0%"></div>
+</div>
+<div id="intro_loader_sub" class="intro_loader_sub">First-time load is cached locally for instant return visits</div>
 </div>
 <div class="intro_foot">
 <button id="intro_gfx_pill" class="intro_gfx_pill" type="button" title="Open Graphics &amp; Quality Settings">Graphics auto-tuned for your device</button>
@@ -247,7 +258,7 @@
 </div>
 </div>
 <div class="sp_controls_hint">
-<b>Desktop:</b> Left-drag/WASD pan · Right-drag/Q·E orbit · Scroll zoom · <code>/</code> search · <code>C</code> coords · <code>L</code> link · <code>H</code> hide UI<br>
+<b>Desktop:</b> Left-drag/WASD pan · Right-drag/Q·E orbit · Scroll/+·- zoom · <code>/</code> search · <code>C</code> coords · <code>L</code> link · <code>H</code> hide UI<br>
 <b>Touch:</b> 1-finger drag pan · Pinch zoom · 2-finger drag orbit · Tap NPCs, mobs &amp; doors
 </div>
 <div class="sp_footer_links">
@@ -256,10 +267,26 @@
 </div>
 </div>
 </aside>
+<div id="bg_cache_pill" class="glass_panel bg_cache_pill hidden" role="status" aria-live="polite">
+<span class="bg_cache_dot"></span>
+<span id="bg_cache_text">Caching world maps…</span>
+</div>
 <div id="loading_overlay" oncontextmenu="return false;">
+<div class="glass_panel loading_card">
+<div class="loading_card_head">
 <div class="spinner"></div>
+<div class="loading_card_titles">
+<div id="loading_title" class="loading_title">Adventure Land — 3D World Explorer</div>
 <div id="loading_text">Loading Adventure Land 3D World…</div>
 </div>
-<script type="module" src="./viewer_app.js?v=0.9.0-1798447310321"></script>
+<span id="loading_pct" class="loading_pct"></span>
+</div>
+<div class="loading_bar_track">
+<div id="loading_bar_fill" class="loading_bar_fill"></div>
+</div>
+<div id="loading_sub" class="loading_sub"></div>
+</div>
+</div>
+<script type="module" src="./viewer_app.js?v=0.9.0-1798448464581"></script>
 </body>
 </html>

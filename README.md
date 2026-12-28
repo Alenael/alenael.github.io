@@ -26,7 +26,7 @@ An unofficial, browser-based 3D map, weather, spawn, wiki, and cosmetics explore
 ## Controls
 - **Left-Drag / `WASD` / Arrow Keys:** Pan camera
 - **Right-Drag / `Q` & `E`:** Orbit camera
-- **Mouse Wheel:** Zoom
+- **Mouse Wheel / `+` & `-`:** Zoom
 - **Click a Door, NPC, or Monster:** Travel or inspect
 - **`/`:** Open global search
 - **`C`:** Copy coordinates
