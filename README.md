@@ -1,6 +1,6 @@
 # Adventure Land — 3D World Explorer
 
-**Live Demo:** [https://alenael.github.io/al-3d-world/](https://alenael.github.io/al-3d-world/)
+**Live Demo:** [https://alenael.github.io/](https://alenael.github.io/)
 
 An unofficial, browser-based 3D map, weather, spawn, wiki, and cosmetics explorer for [Adventure Land](https://adventure.land).
 
