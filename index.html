@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Adventure Land — 3D World Explorer</title>
+<meta name="theme-color" content="#0f172a">
+<meta name="robots" content="index, follow">
+<meta name="description" content="Explore Adventure Land maps in interactive 3D with dynamic lighting, weather, monster spawns, item drop wiki, and a 3D Cosmetics Studio.">
+<link rel="canonical" href="https://alenael.github.io/al-3d-world/">
+<meta property="og:site_name" content="Adventure Land 3D World Explorer">
+<meta property="og:title" content="Adventure Land — 3D World Explorer">
+<meta property="og:description" content="Explore Adventure Land maps in interactive 3D with dynamic lighting, weather, monster spawns, item drop wiki, and a 3D Cosmetics Studio.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://alenael.github.io/al-3d-world/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Adventure Land — 3D World Explorer">
+<meta name="twitter:description" content="Explore Adventure Land maps in interactive 3D with dynamic lighting, weather, monster spawns, item drop wiki, and a 3D Cosmetics Studio.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f172a'/%3E%3Cpath d='M16 5L27 11.5V20.5L16 27L5 20.5V11.5L16 5Z' fill='%2338bdf8' fill-opacity='.25' stroke='%2338bdf8' stroke-width='2'/%3E%3Cpath d='M16 5V16M16 16L27 11.5M16 16L5 11.5M16 16V27' stroke='%237dd3fc' stroke-width='1.5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./viewer.css?v=0.9.0-1798446344628">
+<meta property="og:image" content="https://alenael.github.io/al-3d-world/og_preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Adventure Land 3D World Explorer">
+<meta name="twitter:image" content="https://alenael.github.io/al-3d-world/og_preview.png">
+</head>
+<body>
+<canvas id="world_canvas" oncontextmenu="return false;"></canvas>
+<div id="hud_root">
+<div id="top_bar" class="glass_panel">
+<div id="search_wrap" class="search_wrap">
+<input id="global_search_input" type="search" placeholder="Search maps, mobs, items, stats, skills, NPCs… (/)" autocomplete="off" spellcheck="false" aria-label="Search maps, monsters, items, skills, buffs, classes, and NPCs">
+<div id="global_search_list" class="glass_panel search_list hidden"></div>
+</div>
+<select id="map_select" title="Switch 3D map" aria-label="Switch 3D map"></select>
+<span id="fps_pill" class="fps_pill" title="Frames per second">-- FPS</span>
+<a id="github_link" class="gh_link" href="https://github.com/Alenael/al-3d-world" target="_blank" rel="noopener noreferrer" title="View on GitHub" aria-label="View on GitHub">
+<svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor" aria-hidden="true">
+<path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+</svg>
+</a>
+</div>
+<div id="coords_bar" class="glass_panel">
+<span id="coords_readout" class="coords_readout" title="Hovered world coordinates">X: 0, Y: 0</span>
+<button id="btn_copy_coords" class="coords_btn" type="button" title="Copy { map, x, y } for smart_move (Hotkey: C)">📋 Coords</button>
+<button id="btn_copy_link" class="coords_btn" type="button" title="Copy shareable URL to this location (Hotkey: L)">🔗 Share Link</button>
+</div>
+<button id="version_pill" class="glass_panel ver_pill" type="button" title="Open Welcome Guide &amp; What's New">v0.9.0</button>
+<div id="bottom_dock" class="glass_panel">
+<div class="dock_group dock_light_inline" title="Lighting mood">
+<button class="dock_btn active" data-light="auto" type="button">Auto</button>
+<button class="dock_btn" data-light="day" type="button">Day</button>
+<button class="dock_btn" data-light="sunset" type="button">Sunset</button>
+<button class="dock_btn" data-light="night" type="button">Night</button>
+</div>
+<div class="dock_sep dock_light_inline"></div>
+<div class="dock_group" title="Overlays &amp; tools">
+<button id="btn_layers" class="dock_btn" type="button" title="Toggle Spawns, Mobs, Labels, Doors &amp; Map Overlays">Layers</button>
+<button id="btn_weather" class="dock_btn" type="button" title="Change Weather &amp; Ambient Wildlife">Weather</button>
+<button id="btn_settings" class="dock_btn" type="button" title="Graphics Settings">Settings</button>
+</div>
+<div class="dock_sep"></div>
+<div class="dock_group">
+<button id="btn_hide_hud" class="dock_btn" type="button" title="Hide UI (H)">Hide</button>
+</div>
+</div>
+<div id="layers_popover" class="glass_panel layers_popover hidden">
+<div class="lp_head">Layers &amp; Entities</div>
+<label class="sp_toggle"><input id="layer_spawns" type="checkbox"><span>Monster Spawns</span></label>
+<label class="sp_toggle"><input id="layer_mobs" type="checkbox" checked><span>Wandering Monsters</span></label>
+<label class="sp_toggle"><input id="layer_labels" type="checkbox" checked><span>NPC &amp; Mob Labels</span></label>
+<div class="lp_sep"></div>
+<label class="sp_toggle"><input id="layer_doors" type="checkbox"><span>Doors &amp; Portals</span></label>
+<label class="sp_toggle"><input id="layer_zones" type="checkbox"><span>Zones, Traps &amp; Quirks</span></label>
+<label class="sp_toggle"><input id="layer_walls" type="checkbox"><span>Collision Walls</span></label>
+<label class="sp_toggle"><input id="layer_npcs" type="checkbox"><span>NPC Roam Bounds</span></label>
+</div>
+<div id="weather_popover" class="glass_panel weather_popover hidden">
+<div class="wp_light_section">
+<div class="lp_head">Time of Day</div>
+<div class="wp_light_row">
+<button class="wp_chip active" data-light="auto" type="button">Auto</button>
+<button class="wp_chip" data-light="day" type="button">Day</button>
+<button class="wp_chip" data-light="sunset" type="button">Sunset</button>
+<button class="wp_chip" data-light="night" type="button">Night</button>
+</div>
+<div class="lp_sep"></div>
+</div>
+<div class="lp_head wp_head">
+<span>Weather</span>
+<span id="weather_now_tag" class="sp_hint">Auto</span>
+</div>
+<div class="wp_auto_row">
+<button class="wp_chip" data-weather="auto" type="button" title="Dynamic weather matching each map's biome"><span>🌍</span><span>Auto Biome</span></button>
+<button class="wp_chip" data-weather="auto_random" type="button" title="Cycle through random weather effects"><span>🎲</span><span>Random</span></button>
+</div>
+<div class="wp_grid">
+<button class="wp_tile" data-weather="clear" type="button"><span class="wp_ico">☀️</span><span>Clear</span></button>
+<button class="wp_tile" data-weather="breezy" type="button"><span class="wp_ico">🍃</span><span>Breezy</span></button>
+<button class="wp_tile" data-weather="overcast" type="button"><span class="wp_ico">☁️</span><span>Overcast</span></button>
+<button class="wp_tile" data-weather="fog" type="button"><span class="wp_ico">🌫️</span><span>Fog</span></button>
+<button class="wp_tile" data-weather="drizzle" type="button"><span class="wp_ico">🌦️</span><span>Drizzle</span></button>
+<button class="wp_tile" data-weather="rain" type="button"><span class="wp_ico">🌧️</span><span>Rain</span></button>
+<button class="wp_tile" data-weather="storm" type="button"><span class="wp_ico">⛈️</span><span>Storm</span></button>
+<button class="wp_tile" data-weather="snow" type="button"><span class="wp_ico">❄️</span><span>Snow</span></button>
+<button class="wp_tile" data-weather="blizzard" type="button"><span class="wp_ico">🌨️</span><span>Blizzard</span></button>
+<button class="wp_tile" data-weather="sandstorm" type="button"><span class="wp_ico">🏜️</span><span>Sand</span></button>
+<button class="wp_tile" data-weather="neon_rain" type="button"><span class="wp_ico">⚡</span><span>Neon Rain</span></button>
+</div>
+<div class="lp_sep"></div>
+<label class="sp_toggle"><input id="opt_lightning" type="checkbox" checked><span>Storm lightning flashes</span></label>
+<label class="sp_toggle"><input id="opt_wildlife" type="checkbox" checked><span>Ambient butterflies &amp; birds</span></label>
+</div>
+</div>
+<button id="hud_restore_btn" class="glass_panel hidden" type="button" title="Show UI (H)">Show UI</button>
+<div id="door_tooltip" class="glass_panel door_tooltip hidden"></div>
+<div id="update_toast" class="glass_panel update_toast hidden" role="status" aria-live="polite">
+<span id="update_toast_text">Update available</span>
+<button id="update_toast_reload" class="ut_btn primary" type="button">Refresh</button>
+<button id="update_toast_close" class="ut_btn" type="button" aria-label="Dismiss">&times;</button>
+</div>
+<div id="intro_modal" class="intro_backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="intro_heading">
+<div class="glass_panel intro_card">
+<div class="intro_head">
+<div class="intro_brand">
+<span class="intro_badge">PRE-RELEASE v0.9</span>
+<span id="intro_version_meta" class="intro_ver_meta">Public Preview</span>
+</div>
+<div class="intro_head_right">
+<div class="intro_tabs" role="tablist" aria-label="Guide tabs">
+<button id="intro_tab_btn_welcome" class="intro_tab active" data-intro-tab="welcome" type="button" role="tab" aria-selected="true">Welcome</button>
+<button id="intro_tab_btn_updates" class="intro_tab" data-intro-tab="updates" type="button" role="tab" aria-selected="false">What's New</button>
+</div>
+<button id="intro_close_btn" class="dbg_icon_btn" type="button" aria-label="Close welcome guide">&times;</button>
+</div>
+</div>
+<div id="intro_tab_welcome" class="intro_tab_panel">
+<h1 id="intro_heading" class="intro_title">Adventure Land — 3D World Explorer</h1>
+<p class="intro_lead">Explore Adventure Land maps in interactive 3D, look up monster spawns, item drops, crafting, NPCs, skills, and customize characters in the 3D Cosmetics Studio.</p>
+<div class="intro_grid">
+<button id="intro_go_main" class="intro_tile" type="button">
+<span class="intro_tile_ico">🗺️</span>
+<span class="intro_tile_txt"><b>Explore Mainland</b><span>Start in town with dynamic lighting &amp; weather</span></span>
+</button>
+<button id="intro_go_cgallery" class="intro_tile" type="button">
+<span class="intro_tile_ico">🧥</span>
+<span class="intro_tile_txt"><b>3D Cosmetics Studio</b><span>Try outfits, weapons, skills &amp; animations</span></span>
+</button>
+<button id="intro_go_search" class="intro_tile" type="button">
+<span class="intro_tile_ico">🔍</span>
+<span class="intro_tile_txt"><b>Game Wiki &amp; Search</b><span>Find drops, recipes, stats, skills &amp; NPCs</span></span>
+</button>
+<button id="intro_bug_btn" class="intro_tile" type="button">
+<span class="intro_tile_ico">🐛</span>
+<span class="intro_tile_txt"><b>Report a Bug</b><span>Spot a visual issue? Open a pre-filled GitHub issue</span></span>
+</button>
+</div>
+<div class="intro_controls intro_controls_desktop">
+<span><b>Left-drag / WASD</b> Pan</span>
+<span><b>Right-drag / Q·E</b> Orbit</span>
+<span><b>Scroll</b> Zoom</span>
+<span><b>Click</b> NPCs, Mobs &amp; Doors</span>
+<span><b>/</b> Search</span>
+<span><b>H</b> Hide HUD</span>
+</div>
+<div class="intro_controls intro_controls_touch">
+<span><b>1-finger drag</b> Pan</span>
+<span><b>Pinch</b> Zoom</span>
+<span><b>2-finger drag</b> Orbit &amp; Tilt</span>
+<span><b>Tap</b> NPCs, Mobs &amp; Doors</span>
+</div>
+</div>
+<div id="intro_tab_updates" class="intro_tab_panel hidden">
+<div id="up_title" class="up_subtitle"></div>
+<ul id="up_list" class="up_list"></ul>
+<details id="up_history_wrap" class="up_history hidden">
+<summary>Previous updates</summary>
+<div id="up_history_list" class="up_history_list"></div>
+</details>
+</div>
+<div class="intro_foot">
+<button id="intro_gfx_pill" class="intro_gfx_pill" type="button" title="Open Graphics &amp; Quality Settings">Graphics auto-tuned for your device</button>
+<div class="intro_actions">
+<button id="intro_start_btn" class="ut_btn primary" type="button">Start Exploring</button>
+</div>
+</div>
+</div>
+</div>
+<aside id="spawns_panel" class="glass_panel spawns_panel hidden"></aside>
+<aside id="entity_inspector" class="glass_panel entity_inspector hidden" aria-label="Entity details"></aside>
+<div id="wardrobe_mobile_bar" class="glass_panel wardrobe_mobile_bar hidden" role="tablist" aria-label="Cosmetics Studio panels">
+<button class="wm_tab active" data-wmtab="wardrobe" type="button">🧥 Wardrobe</button>
+<button class="wm_tab" data-wmtab="anim" type="button">✨ Animations</button>
+<button class="wm_tab wm_hide" data-wmtab="none" type="button">👁️ View 3D</button>
+</div>
+<aside id="wardrobe_panel" class="glass_panel wardrobe_panel hidden"></aside>
+<aside id="wardrobe_anim_panel" class="glass_panel wardrobe_anim_panel hidden"></aside>
+<aside id="settings_panel" class="glass_panel settings_panel hidden">
+<div class="sp_head">
+<span class="sp_title">Settings</span>
+<button id="settings_close" class="dbg_icon_btn" type="button" aria-label="Close">&times;</button>
+</div>
+<div class="sp_body">
+<div class="sp_section hidden" id="season_section">
+<div class="sp_sec_title"><span>Map Season</span></div>
+<select id="season_select" class="sp_select" aria-label="Map season">
+<option value="live">Default (Latest)</option>
+</select>
+</div>
+<div class="sp_section">
+<div class="sp_sec_title"><span>Graphics Preset</span><span id="gfx_preset_hint" class="sp_hint"></span></div>
+<div class="sp_presets">
+<button class="sp_preset_btn" data-preset="fast" type="button" title="Fastest — ideal for mobile &amp; integrated GPUs">Fast</button>
+<button class="sp_preset_btn" data-preset="perf144" type="button" title="High FPS with crisp lighting">Perf</button>
+<button class="sp_preset_btn" data-preset="balanced" type="button" title="Balanced HD-2D visuals &amp; speed">Balanced</button>
+<button class="sp_preset_btn" data-preset="ultra" type="button" title="Maximum quality with Depth of Field">Ultra</button>
+</div>
+</div>
+<div class="sp_section">
+<div class="sp_sec_title"><span>Visual Effects</span></div>
+<label class="sp_toggle"><input id="opt_shadows" type="checkbox" checked><span>Dynamic shadows</span></label>
+<label class="sp_toggle"><input id="opt_water_refl" type="checkbox" checked><span>Water reflections</span></label>
+<label class="sp_toggle"><input id="opt_bloom" type="checkbox" checked><span>Bloom glow</span></label>
+<label class="sp_toggle"><input id="opt_ssao" type="checkbox" checked><span>Ambient occlusion (SSAO)</span></label>
+<label class="sp_toggle"><input id="opt_god_rays" type="checkbox" checked><span>Sun god rays</span></label>
+<label class="sp_toggle"><input id="opt_ground_mist" type="checkbox" checked><span>Drifting ground mist</span></label>
+<label class="sp_toggle"><input id="opt_world_feedback" type="checkbox" checked><span>Footsteps, splashes &amp; ripples</span></label>
+<label class="sp_toggle"><input id="opt_atmos_fx" type="checkbox" checked><span>Cloud shadows &amp; fireflies</span></label>
+<label class="sp_toggle"><input id="opt_wetness" type="checkbox" checked><span>Rain wetness &amp; sheen</span></label>
+<label class="sp_toggle"><input id="opt_dof" type="checkbox"><span>Depth of Field</span></label>
+<label class="sp_toggle"><input id="opt_show_fps" type="checkbox" checked><span>Show FPS counter</span></label>
+<div class="sp_slider_row">
+<span>Render Scale</span>
+<input id="opt_render_scale" type="range" min="0.5" max="1.25" step="0.05" value="1">
+<span id="opt_render_scale_val" class="sp_val">100%</span>
+</div>
+<div class="sp_slider_row">
+<span>Max FPS</span>
+<select id="opt_fps_cap" class="sp_select" style="width: auto; flex: 1;" aria-label="Max FPS limit">
+<option value="0">Unlimited</option>
+<option value="30">30 FPS</option>
+<option value="60">60 FPS</option>
+<option value="90">90 FPS</option>
+<option value="120">120 FPS</option>
+<option value="144">144 FPS</option>
+</select>
+</div>
+</div>
+<div class="sp_controls_hint">
+<b>Desktop:</b> Left-drag/WASD pan · Right-drag/Q·E orbit · Scroll zoom · <code>/</code> search · <code>C</code> coords · <code>L</code> link · <code>H</code> hide UI<br>
+<b>Touch:</b> 1-finger drag pan · Pinch zoom · 2-finger drag orbit · Tap NPCs, mobs &amp; doors
+</div>
+<div class="sp_footer_links">
+<button id="btn_report_bug" class="sp_link_btn" type="button" title="Open a pre-filled GitHub issue with the current map and coordinates">🐛 Report Map Bug</button>
+<button id="btn_open_intro" class="sp_link_btn" type="button" title="Open the Welcome Guide &amp; What's New">✨ Guide &amp; What's New</button>
+</div>
+</div>
+</aside>
+<div id="loading_overlay" oncontextmenu="return false;">
+<div class="spinner"></div>
+<div id="loading_text">Loading Adventure Land 3D World…</div>
+</div>
+<script type="module" src="./viewer_app.js?v=0.9.0-1798446344628"></script>
+</body>
+</html>
