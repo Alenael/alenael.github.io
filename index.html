@@ -17,7 +17,7 @@
 <meta name="twitter:title" content="Adventure Land — 3D World Explorer">
 <meta name="twitter:description" content="Explore Adventure Land maps in interactive 3D with dynamic lighting, weather, monster spawns, item drop wiki, and a 3D Cosmetics Studio.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f172a'/%3E%3Cpath d='M16 5L27 11.5V20.5L16 27L5 20.5V11.5L16 5Z' fill='%2338bdf8' fill-opacity='.25' stroke='%2338bdf8' stroke-width='2'/%3E%3Cpath d='M16 5V16M16 16L27 11.5M16 16L5 11.5M16 16V27' stroke='%237dd3fc' stroke-width='1.5'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="./viewer.css?v=0.9.2-1798582960472">
+<link rel="stylesheet" href="./viewer.css?v=0.9.3-1798617153583">
 <meta property="og:image" content="https://alenael.github.io/og_preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -28,6 +28,11 @@
 <script>(function(){try{var p=new URLSearchParams(location.search);if(p.has("map")||p.has("x")||p.has("outfit"))return;var raw=localStorage.getItem("al_3d_world_prefs_v1");var prefs=raw?JSON.parse(raw):null;if(!prefs||!prefs.seenIntroVersion)document.documentElement.classList.add("first-visit-boot");}catch(_){}})();</script>
 <canvas id="world_canvas" oncontextmenu="return false;"></canvas>
 <div id="hud_root">
+<div id="pvp_scoreboard" class="glass_panel pvp_scoreboard hidden" aria-live="polite">
+<span class="pvp_team pvp_blue">BLUE <b id="pvp_blue_score">0</b></span>
+<span class="pvp_meta" id="pvp_round_meta">ROUND 1/10 · 08:00</span>
+<span class="pvp_team pvp_red"><b id="pvp_red_score">0</b> RED</span>
+</div>
 <div id="top_bar" class="glass_panel">
 <div id="search_wrap" class="search_wrap">
 <input id="global_search_input" type="search" placeholder="Search maps, mobs, items, stats, skills, NPCs… (/)" autocomplete="off" spellcheck="false" aria-label="Search maps, monsters, items, skills, buffs, classes, and NPCs">
@@ -46,7 +51,7 @@
 <button id="btn_copy_coords" class="coords_btn" type="button" title="Copy { map, x, y } for smart_move (Hotkey: C)">📋 Coords</button>
 <button id="btn_copy_link" class="coords_btn" type="button" title="Copy shareable URL to this location (Hotkey: L)">🔗 Share Link</button>
 </div>
-<button id="version_pill" class="glass_panel ver_pill" type="button" title="Open Welcome Guide &amp; What's New">v0.9.1</button>
+<button id="version_pill" class="glass_panel ver_pill" type="button" title="Open Welcome Guide &amp; What's New">v0.9.3</button>
 <div id="bottom_dock" class="glass_panel">
 <div class="dock_group dock_light_inline" title="Lighting mood">
 <button class="dock_btn active" data-light="auto" type="button">Auto</button>
@@ -58,7 +63,8 @@
 <div class="dock_group" title="Overlays &amp; tools">
 <button id="btn_layers" class="dock_btn" type="button" title="Toggle Spawns, Mobs, Labels, Doors &amp; Map Overlays">Layers</button>
 <button id="btn_weather" class="dock_btn" type="button" title="Change Weather &amp; Ambient Wildlife">Weather</button>
-<button id="btn_settings" class="dock_btn" type="button" title="Graphics Settings">Settings</button>
+<button id="btn_audio_mute" class="dock_btn active" type="button" title="Mute Audio (M)" aria-label="Toggle audio mute">🔊</button>
+<button id="btn_settings" class="dock_btn" type="button" title="Audio &amp; Graphics Settings">Settings</button>
 </div>
 <div class="dock_sep"></div>
 <div class="dock_group">
@@ -69,10 +75,11 @@
 <div class="lp_head">Layers &amp; Entities</div>
 <label class="sp_toggle"><input id="layer_spawns" type="checkbox"><span>Monster Spawns</span></label>
 <label class="sp_toggle"><input id="layer_mobs" type="checkbox" checked><span>Wandering Monsters</span></label>
+<label class="sp_toggle" title="Visual-only simulation: spawns pretend adventurer parties, town merchants, and boss fights to showcase 3D combat VFX &amp; audio. Not live players."><input id="layer_demo_parties" type="checkbox" checked><span>Demo Combat <small style="opacity:.65">(Visual Only)</small></span></label>
 <label class="sp_toggle"><input id="layer_labels" type="checkbox" checked><span>NPC &amp; Mob Labels</span></label>
 <div class="lp_sep"></div>
 <label class="sp_toggle"><input id="layer_doors" type="checkbox"><span>Doors &amp; Portals</span></label>
-<label class="sp_toggle"><input id="layer_zones" type="checkbox"><span>Zones, Traps &amp; Quirks</span></label>
+<label class="sp_toggle"><input id="layer_zones" type="checkbox"><span>Zones (Fishing / Mining), Traps &amp; Quirks</span></label>
 <label class="sp_toggle"><input id="layer_walls" type="checkbox"><span>Collision Walls</span></label>
 <label class="sp_toggle"><input id="layer_npcs" type="checkbox"><span>NPC Roam Bounds</span></label>
 </div>
@@ -219,6 +226,57 @@
 </select>
 </div>
 <div class="sp_section">
+<div class="sp_sec_title"><span>Audio &amp; Sound</span><span id="aud_now_playing" class="sp_hint">Mainland Adventure</span></div>
+<label class="sp_toggle"><input id="opt_aud_enabled" type="checkbox" checked><span>Audio enabled (M to mute)</span></label>
+<div class="sp_slider_row">
+<span>Master</span>
+<input id="opt_aud_master" type="range" min="0" max="1" step="0.05" value="0.75">
+<span id="opt_aud_master_val" class="sp_val">75%</span>
+</div>
+<div class="sp_slider_row">
+<button type="button" class="aud_ch_mute" data-aud-mute-ch="musicEnabled" title="Mute / Unmute Map Music">🔊</button>
+<span>Music</span>
+<input id="opt_aud_music" type="range" min="0" max="1" step="0.05" value="0.45">
+<span id="opt_aud_music_val" class="sp_val">45%</span>
+</div>
+<div class="sp_slider_row">
+<button type="button" class="aud_ch_mute" data-aud-mute-ch="sfxEnabled" title="Mute / Unmute All SFX">🔊</button>
+<span>All SFX</span>
+<input id="opt_aud_sfx" type="range" min="0" max="1" step="0.05" value="0.75">
+<span id="opt_aud_sfx_val" class="sp_val">75%</span>
+</div>
+<div class="sp_slider_row">
+<button type="button" class="aud_ch_mute" data-aud-mute-ch="combatEnabled" title="Mute / Unmute Combat SFX">🔊</button>
+<span>Combat</span>
+<input id="opt_aud_combat" type="range" min="0" max="1" step="0.05" value="0.80">
+<span id="opt_aud_combat_val" class="sp_val">80%</span>
+</div>
+<div class="sp_slider_row">
+<button type="button" class="aud_ch_mute" data-aud-mute-ch="emotesEnabled" title="Mute / Unmute Emote SFX">🔊</button>
+<span>Emotes</span>
+<input id="opt_aud_emotes" type="range" min="0" max="1" step="0.05" value="0.75">
+<span id="opt_aud_emotes_val" class="sp_val">75%</span>
+</div>
+<div class="sp_slider_row">
+<button type="button" class="aud_ch_mute" data-aud-mute-ch="uiEnabled" title="Mute / Unmute UI Clicks">🔊</button>
+<span>UI &amp; Clicks</span>
+<input id="opt_aud_ui" type="range" min="0" max="1" step="0.05" value="0.55">
+<span id="opt_aud_ui_val" class="sp_val">55%</span>
+</div>
+<div class="sp_slider_row">
+<button type="button" class="aud_ch_mute" data-aud-mute-ch="ambientEnabled" title="Mute / Unmute Weather &amp; Biome Ambience">🔊</button>
+<span>Ambience</span>
+<input id="opt_aud_ambient" type="range" min="0" max="1" step="0.05" value="0.40">
+<span id="opt_aud_ambient_val" class="sp_val">40%</span>
+</div>
+<label class="sp_toggle"><input id="opt_aud_spatial" type="checkbox" checked><span>3D Spatial pan &amp; distance</span></label>
+<label class="sp_toggle"><input id="opt_aud_bg_mute" type="checkbox" checked><span>Mute when tab is hidden</span></label>
+<div class="sp_audio_actions">
+<button id="btn_aud_test" class="sp_link_btn" type="button">🔊 Test Sound</button>
+<button id="btn_aud_reset" class="sp_link_btn" type="button">↺ Reset Audio</button>
+</div>
+</div>
+<div class="sp_section">
 <div class="sp_sec_title"><span>Graphics Preset</span><span id="gfx_preset_hint" class="sp_hint"></span></div>
 <div class="sp_presets">
 <button class="sp_preset_btn" data-preset="fast" type="button" title="Fastest — ideal for mobile &amp; integrated GPUs">Fast</button>
@@ -287,6 +345,6 @@
 <div id="loading_sub" class="loading_sub"></div>
 </div>
 </div>
-<script type="module" src="./viewer_app.js?v=0.9.2-1798582960472"></script>
+<script type="module" src="./viewer_app.js?v=0.9.3-1798617153583"></script>
 </body>
 </html>
