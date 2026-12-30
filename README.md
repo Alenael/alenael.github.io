@@ -4,7 +4,7 @@
 
 An unofficial, browser-based 3D map, weather, spawn, wiki, and cosmetics explorer for [Adventure Land](https://adventure.land).
 
-![Adventure Land 3D World Explorer — Mainland Town Square](./og_preview.png)
+![Adventure Land 3D World Explorer — Mainland Town Square](./og_preview.jpg)
 
 ## Screenshots
 

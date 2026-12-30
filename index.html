@@ -17,14 +17,22 @@
 <meta name="twitter:title" content="Adventure Land — 3D World Explorer">
 <meta name="twitter:description" content="Explore Adventure Land maps in interactive 3D with dynamic lighting, weather, monster spawns, item drop wiki, and a 3D Cosmetics Studio.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f172a'/%3E%3Cpath d='M16 5L27 11.5V20.5L16 27L5 20.5V11.5L16 5Z' fill='%2338bdf8' fill-opacity='.25' stroke='%2338bdf8' stroke-width='2'/%3E%3Cpath d='M16 5V16M16 16L27 11.5M16 16L5 11.5M16 16V27' stroke='%237dd3fc' stroke-width='1.5'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="./viewer.css?v=0.9.3-1798617153583">
-<meta property="og:image" content="https://alenael.github.io/og_preview.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="modulepreload" href="./viewer_app.js?v=0.9.3-1798655573806">
+<link rel="modulepreload" href="./vendor/three.module.min.js">
+<link rel="preload" href="./data/catalog.json" as="fetch" crossorigin>
+<link rel="stylesheet" href="./viewer.css?v=0.9.3-1798655573806">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Adventure Land — 3D World Explorer","url":"https://alenael.github.io/","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"Requires WebGL","description":"Explore Adventure Land maps in interactive 3D with dynamic lighting, weather, monster spawns, item drop wiki, and a 3D Cosmetics Studio."}</script>
+<meta property="og:image" content="https://alenael.github.io/og_preview.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Adventure Land 3D World Explorer">
-<meta name="twitter:image" content="https://alenael.github.io/og_preview.png">
+<meta name="twitter:image" content="https://alenael.github.io/og_preview.jpg">
 </head>
 <body class="app-booting">
+<noscript><div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0f172a;color:#e2e8f0;font-family:system-ui,sans-serif;padding:24px;text-align:center;z-index:99999;"><div><h1 style="margin:0 0 8px;font-size:20px;">Adventure Land — 3D World Explorer</h1><p style="margin:0;opacity:.85;">JavaScript and WebGL are required to explore the interactive 3D world.</p></div></div></noscript>
 <script>(function(){try{var p=new URLSearchParams(location.search);if(p.has("map")||p.has("x")||p.has("outfit"))return;var raw=localStorage.getItem("al_3d_world_prefs_v1");var prefs=raw?JSON.parse(raw):null;if(!prefs||!prefs.seenIntroVersion)document.documentElement.classList.add("first-visit-boot");}catch(_){}})();</script>
 <canvas id="world_canvas" oncontextmenu="return false;"></canvas>
 <div id="hud_root">
@@ -63,7 +71,7 @@
 <div class="dock_group" title="Overlays &amp; tools">
 <button id="btn_layers" class="dock_btn" type="button" title="Toggle Spawns, Mobs, Labels, Doors &amp; Map Overlays">Layers</button>
 <button id="btn_weather" class="dock_btn" type="button" title="Change Weather &amp; Ambient Wildlife">Weather</button>
-<button id="btn_audio_mute" class="dock_btn active" type="button" title="Mute Audio (M)" aria-label="Toggle audio mute">🔊</button>
+<button id="btn_audio_mute" class="dock_btn is-muted" type="button" title="Unmute Audio (M)" aria-label="Toggle audio mute">🔇</button>
 <button id="btn_settings" class="dock_btn" type="button" title="Audio &amp; Graphics Settings">Settings</button>
 </div>
 <div class="dock_sep"></div>
@@ -227,7 +235,7 @@
 </div>
 <div class="sp_section">
 <div class="sp_sec_title"><span>Audio &amp; Sound</span><span id="aud_now_playing" class="sp_hint">Mainland Adventure</span></div>
-<label class="sp_toggle"><input id="opt_aud_enabled" type="checkbox" checked><span>Audio enabled (M to mute)</span></label>
+<label class="sp_toggle"><input id="opt_aud_enabled" type="checkbox"><span>Audio enabled (M to mute)</span></label>
 <div class="sp_slider_row">
 <span>Master</span>
 <input id="opt_aud_master" type="range" min="0" max="1" step="0.05" value="0.75">
@@ -304,6 +312,16 @@
 <span id="opt_render_scale_val" class="sp_val">100%</span>
 </div>
 <div class="sp_slider_row">
+<span>Shadow Rate</span>
+<select id="opt_shadow_rate" class="sp_select" style="width: auto; flex: 1;" aria-label="Shadow update rate">
+<option value="0">Every Frame</option>
+<option value="60">60 Hz (Ultra)</option>
+<option value="30">30 Hz (Balanced)</option>
+<option value="20">20 Hz (Fast)</option>
+<option value="15">15 Hz (Power Saver)</option>
+</select>
+</div>
+<div class="sp_slider_row">
 <span>Max FPS</span>
 <select id="opt_fps_cap" class="sp_select" style="width: auto; flex: 1;" aria-label="Max FPS limit">
 <option value="0">Unlimited</option>
@@ -345,6 +363,6 @@
 <div id="loading_sub" class="loading_sub"></div>
 </div>
 </div>
-<script type="module" src="./viewer_app.js?v=0.9.3-1798617153583"></script>
+<script type="module" src="./viewer_app.js?v=0.9.3-1798655573806"></script>
 </body>
 </html>

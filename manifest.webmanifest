@@ -1,0 +1,17 @@
+{
+  "name": "Adventure Land — 3D World Explorer",
+  "short_name": "AL 3D World",
+  "description": "Explore Adventure Land maps in interactive 3D with dynamic lighting, weather, monster spawns, item drop wiki, and a 3D Cosmetics Studio.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%230f172a'/%3E%3Cpath d='M96 30L162 69V123L96 162L30 123V69L96 30Z' fill='%2338bdf8' fill-opacity='.25' stroke='%2338bdf8' stroke-width='12'/%3E%3Cpath d='M96 30V96M96 96L162 69M96 96L30 69M96 96V162' stroke='%237dd3fc' stroke-width='9'/%3E%3C/svg%3E",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
