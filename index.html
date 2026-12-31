@@ -20,10 +20,10 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="modulepreload" href="./viewer_app.js?v=0.9.3-1798660486458">
+<link rel="modulepreload" href="./viewer_app.js?v=0.9.3-1798699051080">
 <link rel="modulepreload" href="./vendor/three.module.min.js">
 <link rel="preload" href="./data/catalog.json" as="fetch" crossorigin>
-<link rel="stylesheet" href="./viewer.css?v=0.9.3-1798660486458">
+<link rel="stylesheet" href="./viewer.css?v=0.9.3-1798699051080">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Adventure Land — 3D World Explorer","url":"https://alenael.github.io/","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"Requires WebGL","description":"Explore Adventure Land maps in interactive 3D with dynamic lighting, weather, monster spawns, item drop wiki, and a 3D Cosmetics Studio."}</script>
 <meta property="og:image" content="https://alenael.github.io/og_preview.jpg">
 <meta property="og:image:width" content="1200">
@@ -152,11 +152,15 @@
 </div>
 <div id="intro_tab_welcome" class="intro_tab_panel">
 <h1 id="intro_heading" class="intro_title">Adventure Land — 3D World Explorer</h1>
-<p class="intro_lead">Explore Adventure Land maps in interactive 3D, look up monster spawns, item drops, crafting, NPCs, skills, and customize characters in the 3D Cosmetics Studio.</p>
+<p class="intro_lead">Explore Adventure Land in interactive 3D with zone music &amp; weather, procedural Cave of Many Dreams floors, an interactive Game Wiki, and the 3D Cosmetics Studio.</p>
 <div class="intro_grid">
 <button id="intro_go_main" class="intro_tile" type="button">
 <span class="intro_tile_ico">🗺️</span>
-<span class="intro_tile_txt"><b>Explore Mainland</b><span>Start in town with dynamic lighting &amp; weather</span></span>
+<span class="intro_tile_txt"><b>Explore Mainland</b><span>Start in town with dynamic lighting, weather &amp; demo combat</span></span>
+</button>
+<button id="intro_go_dreams" class="intro_tile" type="button">
+<span class="intro_tile_ico">🌙</span>
+<span class="intro_tile_txt"><b>Cave of Many Dreams</b><span>Procedural 3D floors with seed &amp; randomize controls</span></span>
 </button>
 <button id="intro_go_cgallery" class="intro_tile" type="button">
 <span class="intro_tile_ico">🧥</span>
@@ -164,19 +168,24 @@
 </button>
 <button id="intro_go_search" class="intro_tile" type="button">
 <span class="intro_tile_ico">🔍</span>
-<span class="intro_tile_txt"><b>Game Wiki &amp; Search</b><span>Find drops, recipes, stats, skills &amp; NPCs</span></span>
+<span class="intro_tile_txt"><b>Game Wiki &amp; Search</b><span>Look up maps, mobs, NPCs, items, sets, skills &amp; recipes</span></span>
 </button>
-<button id="intro_bug_btn" class="intro_tile" type="button">
-<span class="intro_tile_ico">🐛</span>
-<span class="intro_tile_txt"><b>Report a Bug</b><span>Spot a visual issue? Open a pre-filled GitHub issue</span></span>
-</button>
+</div>
+<div id="intro_quick_row" class="intro_quick_row" aria-label="Quick jump maps">
+<span class="intro_quick_label">Quick Jump</span>
+<button class="intro_jump_pill" data-intro-map="winterland" type="button">❄️ Winterland</button>
+<button class="intro_jump_pill" data-intro-map="desertland" type="button">🏜️ Desertland</button>
+<button class="intro_jump_pill" data-intro-map="halloween" type="button">🎃 Spooky Town</button>
 </div>
 <div class="intro_controls intro_controls_desktop">
 <span><b>Left-drag / WASD</b> Pan</span>
 <span><b>Right-drag / Q·E</b> Orbit</span>
 <span><b>Scroll / +·-</b> Zoom</span>
 <span><b>Click</b> NPCs, Mobs &amp; Doors</span>
-<span><b>/</b> Search</span>
+<span><b>/ · Ctrl+K</b> Search</span>
+<span><b>M</b> Audio</span>
+<span><b>C</b> Coords</span>
+<span><b>L</b> Share Link</span>
 <span><b>H</b> Hide HUD</span>
 </div>
 <div class="intro_controls intro_controls_touch">
@@ -205,7 +214,10 @@
 <div id="intro_loader_sub" class="intro_loader_sub">First-time load is cached locally for instant return visits</div>
 </div>
 <div class="intro_foot">
+<div class="intro_foot_left">
 <button id="intro_gfx_pill" class="intro_gfx_pill" type="button" title="Open Graphics &amp; Quality Settings">Graphics auto-tuned for your device</button>
+<button id="intro_bug_btn" class="intro_bug_pill" type="button" title="Spot a visual issue? Open a pre-filled GitHub issue">🐛 Report a Bug</button>
+</div>
 <div class="intro_actions">
 <button id="intro_start_btn" class="ut_btn primary" type="button">Start Exploring</button>
 </div>
@@ -363,6 +375,6 @@
 <div id="loading_sub" class="loading_sub"></div>
 </div>
 </div>
-<script type="module" src="./viewer_app.js?v=0.9.3-1798660486458"></script>
+<script type="module" src="./viewer_app.js?v=0.9.3-1798699051080"></script>
 </body>
 </html>
